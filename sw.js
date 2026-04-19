@@ -1,4 +1,4 @@
-const CACHE_NAME = 'project-blackout-v2';
+const CACHE_NAME = 'project-blackout-v3';
 const ASSETS = [
   '/',
   '/index.html',
