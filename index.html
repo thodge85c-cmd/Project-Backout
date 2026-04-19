@@ -335,7 +335,10 @@
 
 <body>
 
-    <header id="app-header">Workouts</header>
+    <header id="app-header" style="display:flex; justify-content:space-between; align-items:center; padding:15px 20px;">
+        <span id="app-header-text">Workouts</span>
+        <button onclick="openSettings()" style="background:transparent; border:none; font-size:24px; cursor:pointer;" aria-label="Settings">⚙️</button>
+    </header>
 
     <main>
         <!-- TRAIN VIEW -->
@@ -372,7 +375,7 @@
                 <div id="active-session-exercises"></div>
 
                 <div style="display:flex; justify-content:center; gap:10px; margin-top:20px;">
-                    <button class="btn btn-outline" onclick="openExerciseLibraryForSession()">+ Add Ad-hoc Exercise</button>
+                    <button class="btn btn-outline" onclick="openExerciseLibraryForSession()">+ Add Exercise</button>
                     <button class="btn" style="background:#1a1e24; color:white; box-shadow:none;" onclick="cancelSession()">✖ Cancel</button>
                 </div>
                 <button id="end-session-btn" class="btn" style="margin-top: 15px; width:100%;" onclick="endSession()">✓ Complete Session</button>
@@ -382,22 +385,13 @@
         <!-- DASHBOARD VIEW -->
         <section id="view-dashboard" class="view">
             <div class="card">
-                <h3>Weight Tracker</h3>
-                <div style="display:flex; gap:10px; margin-top:15px;">
-                    <input type="number" id="weight-input" placeholder="Weight (lbs)"
-                        style="flex:1; background:var(--bg); border:1px solid var(--card-border); color:white; padding:10px; border-radius:8px; font-family:inherit;" />
-                    <button class="btn" style="width:auto;" onclick="logWeight()">Log</button>
-                </div>
-                <div id="weight-history-list" style="display:none;"></div>
-            </div>
-            <div class="card">
                 <h3>Muscle Recovery</h3>
                 <p style="color:var(--text-sec); margin-top: 10px; font-size:12px;">Recovery based on volume: <span
                         style="color:var(--red);">●</span> Trained today, <span style="color:var(--orange);">●</span>
                     Sore, <span style="color:var(--yellow);">●</span> Recovering, <span
                         style="color:var(--accent);">●</span> Recovered</p>
                 <div style="display:flex; justify-content:center; gap:15px; margin-top:20px; flex-wrap:wrap;">
-                    <div style="text-align:center;">
+                    <div style="text-align:center; flex: 1 1 40%; max-width: 48%; min-width: 120px;">
                         <svg viewBox="0 0 724 1448" style="width:100%; height:auto; max-height:400px; display:block;">
                             <path
                                 d="M272.91 422.84c-18.95-17.19-22-57-12.64-78.79 5.57-12.99 26.54-24.37 39.97-25.87q20.36-2.26 37.02.75c9.74 1.76 16.13 15.64 18.41 25.04 3.99 16.48 3.23 31.38 1.67 48.06q-1.35 14.35-2.05 16.89c-6.52 23.5-38.08 29.23-58.28 24.53-9.12-2.12-17.24-4.38-24.1-10.61z"
@@ -680,7 +674,7 @@
                         </svg>
                         <p style="color:#555; font-size:12px; margin-top:5px;">FRONT</p>
                     </div>
-                    <div style="text-align:center;">
+                    <div style="text-align:center; flex: 1 1 40%; max-width: 48%; min-width: 120px;">
                         <svg viewBox="724 0 724 1448" style="width:100%; height:auto; max-height:400px; display:block;">
                             <path
                                 d="M1022.74 290.63a.62.61 25.9 01-.36-1.03q1.71-1.83 4.11-3.11c8.19-4.35 19.4-8.3 23.38-17.48q8.48-19.57 8.22-40.85-.05-4.38.57-5.76c1.98-4.38 9.65-3.66 13.85-2.91 4.3.76 4.71 3.25 4.68 7.3q-.2 24.11-.88 48.2c-.12 4.25 1.6 15.84-4.88 16.32-14.57 1.08-32.6 1.81-48.69-.68z"
@@ -922,76 +916,50 @@
 
         <!-- ANALYTICS VIEW -->
         <section id="view-analytics" class="view">
-            <!-- inserted history inner here so it goes first before calendar -->
-        <!-- History Inner -->
-        <div id="view-history-inner" style="margin-bottom:30px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
-                <h3 style="margin-bottom:0;">History</h3>
-                <button class="btn btn-outline" style="padding:6px 12px; font-size:12px;"
-                    onclick="openBackdateModal()">+ Log Past Session</button>
-            </div>
-
-            <div
-                style="display:flex; gap:10px; margin-bottom:20px; border-bottom:1px solid var(--card-border); padding-bottom:10px;">
-                <button class="btn" id="tab-btn-logs" style="flex:1" onclick="switchHistoryTab('logs')">Session
-                    Logs</button>
-                <button class="btn btn-outline" id="tab-btn-analytics" style="flex:1"
-                    onclick="switchHistoryTab('analytics')">Analytics</button>
-            </div>
-
-            <div id="history-logs-tab">
-                <div id="full-history-list"></div>
-            </div>
-
-            <div id="history-analytics-tab" style="display:none;">
-                <div class="card" style="margin-bottom:15px; padding-bottom:30px;">
-                    <h4 style="margin-bottom:15px; color:var(--accent);">Weight Over Time</h4>
-                    <div style="position:relative; width:100%; height:350px;">
-                        <canvas id="weight-chart"></canvas>
+            <div class="card" style="padding-bottom:30px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <h4 style="color:var(--accent);">Metrics</h4>
+                </div>
+                <div id="analytics-exercise-select" class="custom-select" style="margin-bottom:20px;"
+                    onclick="toggleCustomSelect(this)" data-value="Weight">
+                    <div class="custom-select-trigger" id="analytics-exercise-trigger">Weight</div>
+                    <div class="custom-select-options" id="analytics-exercise-options">
+                        <!-- Options injected dynamically -->
                     </div>
                 </div>
-
-                <div class="card" style="padding-bottom:30px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
-                        <h4 style="color:var(--accent);">Exercise Metrics</h4>
-                    </div>
-                    <div id="analytics-exercise-select" class="custom-select" style="margin-bottom:20px;"
-                        onclick="toggleCustomSelect(this)" data-value="none">
-                        <div class="custom-select-trigger" id="analytics-exercise-trigger">Select Exercise...</div>
-                        <div class="custom-select-options" id="analytics-exercise-options">
-                            <!-- Options injected dynamically -->
-                        </div>
-                    </div>
-                    <div style="position:relative; width:100%; height:350px;">
-                        <canvas id="exercise-chart"></canvas>
-                    </div>
+                <div style="position:relative; width:100%; height:350px;">
+                    <canvas id="exercise-chart"></canvas>
                 </div>
             </div>
-        </div>
+        </section>
+        
+        <!-- CALENDAR VIEW -->
+        <section id="view-calendar" class="view">
+            <button class="btn btn-outline" style="width:100%; margin-bottom:20px;"
+                onclick="openBackdateModal()">+ Log Past Session</button>
 
             <div class="card" style="margin-bottom: 20px;">
                 <h3 style="margin-bottom:15px;">Your Schedule Planner</h3>
                 <p style="font-size:12px; color:var(--text-sec); margin-bottom:15px; margin-top:5px;">Manage your interactive workout split timeline.</p>
-            <h3 style="margin-bottom:15px; text-align:center;" id="calendar-month-year"></h3>
+                <h3 style="margin-bottom:15px; text-align:center;" id="calendar-month-year"></h3>
 
-            <div style="text-align:center; margin-bottom:15px;">
-                <button class="btn" style="padding:8px 16px; font-size:14px;"
-                    onclick="openSplitPlannerModal()">Auto-Fill Split Planner</button>
-            </div>
-
-            <div
-                style="background:var(--card-bg); border-radius:10px; padding:15px; border:1px solid var(--card-border);">
-                <div
-                    style="display:grid; grid-template-columns:repeat(7, 1fr); text-align:center; color:var(--text-sec); font-size:12px; margin-bottom:10px;">
-                    <div>S</div>
-                    <div>M</div>
-                    <div>T</div>
-                    <div>W</div>
-                    <div>T</div>
-                    <div>F</div>
-                    <div>S</div>
+                <div style="text-align:center; margin-bottom:15px;">
+                    <button class="btn" style="padding:8px 16px; font-size:14px;"
+                        onclick="openSplitPlannerModal()">Auto-Fill Split Planner</button>
                 </div>
-                <div id="calendar-grid" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:5px;"></div>
+
+                <div style="background:var(--card-bg); border-radius:10px; padding:15px; border:1px solid var(--card-border);">
+                    <div style="display:grid; grid-template-columns:repeat(7, 1fr); text-align:center; color:var(--text-sec); font-size:12px; margin-bottom:10px;">
+                        <div>S</div>
+                        <div>M</div>
+                        <div>T</div>
+                        <div>W</div>
+                        <div>T</div>
+                        <div>F</div>
+                        <div>S</div>
+                    </div>
+                    <div id="calendar-grid" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:5px;"></div>
+                </div>
             </div>
         </section>
     </main>
@@ -1121,6 +1089,18 @@
     </div>
 
     <!-- Workout Detail Subview -->
+    <!-- CANCEL SESSION CONFIRM MODAL -->
+    <div class="modal-overlay" id="cancel-confirm-modal">
+        <div class="modal-box" style="text-align: center;">
+            <h3 style="margin-bottom:15px; color:var(--red);">Cancel Session</h3>
+            <p style="color:var(--text-sec); margin-bottom:20px; font-size:14px;">Are you sure you want to cancel the current session? No data will be saved.</p>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="document.getElementById('cancel-confirm-modal').classList.remove('active');">No</button>
+                <button class="btn" style="background:var(--red); color:white; border:none;" onclick="confirmCancelSession()">Yes, Cancel</button>
+            </div>
+        </div>
+    </div>
+
     <div id="subview-workout-detail" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg); z-index:800; overflow-y:auto; padding:20px; padding-bottom:80px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
             <h2 id="workout-detail-title" style="color:white; font-size:24px; font-weight:800;">Workout Template</h2>
@@ -1168,6 +1148,29 @@
         <div id="exercise-library-list" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
 
+    <!-- Settings Subview -->
+    <div id="subview-settings" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg); z-index:850; overflow-y:auto; padding:20px; padding-bottom:80px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h2 style="color:white; font-size:24px; font-weight:800;">Settings</h2>
+            <button onclick="closeSettings()" style="background:transparent; border:none; color:var(--text-sec); font-size:32px; cursor:pointer;" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+            <h3>Weight Log</h3>
+            <div style="display:flex; gap:10px; margin-top:15px;">
+                <input type="number" id="weight-input" placeholder="Weight (lbs)"
+                    style="flex:1; background:var(--bg); border:1px solid var(--card-border); color:white; padding:10px; border-radius:8px; font-family:inherit;" />
+                <button class="btn" style="width:auto;" onclick="logWeight()">Log</button>
+            </div>
+            <div id="weight-history-list" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+            <h3>Session Logs</h3>
+            <div id="full-history-list" style="margin-top:15px;"></div>
+        </div>
+    </div>
+
     <nav id="bottom-nav">
         <div class="nav-item active" data-target="view-train">
             <div class="icon">⚡</div>
@@ -1178,8 +1181,12 @@
             <span>Dashboard</span>
         </div>
         <div class="nav-item" data-target="view-analytics">
-            <div class="icon">🗓️</div>
+            <div class="icon">📉</div>
             <span>Analytics</span>
+        </div>
+        <div class="nav-item" data-target="view-calendar">
+            <div class="icon">🗓️</div>
+            <span>Calendar</span>
         </div>
     </nav>
 
@@ -2443,7 +2450,7 @@
         // ── Navigation ──
         const navItems = document.querySelectorAll('.nav-item');
         const views = document.querySelectorAll('.view');
-        const headerTitle = document.getElementById('app-header');
+        const headerTitle = document.getElementById('app-header-text');
 
         navItems.forEach(item => {
             item.addEventListener('click', () => {
@@ -2452,21 +2459,24 @@
                 const targetId = item.getAttribute('data-target');
                 views.forEach(v => v.classList.remove('active'));
                 document.getElementById(targetId).classList.add('active');
-                headerTitle.textContent = item.querySelector('span').textContent;
+                if (headerTitle) {
+                    headerTitle.textContent = item.querySelector('span').textContent;
+                }
                 
                 // Re-render dynamic views
                 if (targetId === 'view-train') {
-                    if (!AppState.activeSession) renderSessionPresets();
+                    if (!AppState.activeSession) renderSessionsView();
                     renderSetsView();
                 }
                 if (targetId === 'view-dashboard') { 
                     renderWeightHistory(); 
                     updateMusclesSVG(); 
                     renderMuscleStatusList(); 
-                    renderHistoryView(); // Using old history logic to render charts here if needed, but wait it was split.
                 }
                 if (targetId === 'view-analytics') {
-                    renderHistoryView();
+                    renderAnalyticsView();
+                }
+                if (targetId === 'view-calendar') {
                     renderCalendarView();
                 }
             });
@@ -2808,7 +2818,7 @@
             if (AppState.activeSession && AppState.activeSession.isActive) {
                 document.getElementById('train-idle-state').style.display = 'none';
                 document.getElementById('session-active-state').style.display = 'block';
-                document.getElementById('active-session-title').innerText = AppState.activeSession.workoutName || 'Ad-Hoc Workout';
+                document.getElementById('active-session-title').innerText = AppState.activeSession.workoutName || 'Freestyle Workout';
 
                 if (!sessionStartTime && AppState.activeSession.startTime) {
                     sessionStartTime = AppState.activeSession.startTime;
@@ -2851,7 +2861,7 @@
         }
 
         function startActiveSession(isEmpty = false) {
-            let name = 'Ad-Hoc Workout';
+            let name = 'Freestyle Workout';
             let exercises = [];
             let presetId = null;
 
@@ -2993,6 +3003,16 @@
             renderExerciseLibrary();
         }
 
+        function openSettings() {
+            renderHistoryView();
+            renderWeightHistory();
+            document.getElementById('subview-settings').style.display = 'block';
+        }
+
+        function closeSettings() {
+            document.getElementById('subview-settings').style.display = 'none';
+        }
+
         function endSession() {
             if (AppState.activeSession) {
                 clearInterval(sessionInterval);
@@ -3044,14 +3064,17 @@
         }
 
         function cancelSession() {
-            if (confirm('Are you sure you want to cancel the current session? No data will be saved.')) {
-                clearInterval(sessionInterval);
-                sessionInterval = null;
-                AppState.activeSession = null;
-                sessionStartTime = null;
-                saveState();
-                renderSessionsView(); // Reset UI instantly
-            }
+            document.getElementById('cancel-confirm-modal').classList.add('active');
+        }
+
+        function confirmCancelSession() {
+            document.getElementById('cancel-confirm-modal').classList.remove('active');
+            clearInterval(sessionInterval);
+            sessionInterval = null;
+            AppState.activeSession = null;
+            sessionStartTime = null;
+            saveState();
+            renderSessionsView(); // Reset UI instantly
         }
 
 
@@ -3369,62 +3392,12 @@
         }
 
         // ── Analytics ──
-        let bodyWeightChart = null;
         let exerciseMetricChart = null;
         let selectedAnalyticsExercise = null;
 
-        function switchHistoryTab(tab) {
-            document.getElementById('tab-btn-logs').className = 'btn ' + (tab === 'logs' ? '' : 'btn-outline');
-            document.getElementById('tab-btn-analytics').className = 'btn ' + (tab === 'analytics' ? '' : 'btn-outline');
-
-            document.getElementById('history-logs-tab').style.display = tab === 'logs' ? 'block' : 'none';
-            document.getElementById('history-analytics-tab').style.display = tab === 'analytics' ? 'block' : 'none';
-
-            if (tab === 'analytics') {
-                renderAnalyticsView();
-            }
-        }
-
         function renderAnalyticsView() {
-            renderBodyWeightChart();
             populateAnalyticsExerciseSelect();
             renderExerciseChart();
-        }
-
-        function renderBodyWeightChart() {
-            const ctx = document.getElementById('weight-chart');
-            if (!ctx) return;
-            if (bodyWeightChart) bodyWeightChart.destroy();
-
-            const sortedWeights = [...AppState.bodyWeight].sort((a, b) => new Date(a.date) - new Date(b.date));
-            const labels = sortedWeights.map(w => new Date(w.date).toLocaleDateString());
-            const data = sortedWeights.map(w => w.weight);
-
-            bodyWeightChart = new Chart(ctx.getContext('2d'), {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Weight (lbs)',
-                        data: data,
-                        borderColor: '#2196F3',
-                        backgroundColor: 'rgba(33, 150, 243, 0.1)',
-                        borderWidth: 2,
-                        pointRadius: 4,
-                        fill: true,
-                        tension: 0.3
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#aaa' } },
-                        y: { beginAtZero: false, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#aaa' } }
-                    }
-                }
-            });
         }
 
         function populateAnalyticsExerciseSelect() {
@@ -3437,17 +3410,18 @@
 
             const arr = Array.from(uniqueExercises).sort();
             const optionsContainer = document.getElementById('analytics-exercise-options');
-            optionsContainer.innerHTML = '';
+            
+            // Inject Weight as the first option
+            optionsContainer.innerHTML = `<div class="custom-select-option" onclick="selectAnalyticsExercise(event, 'Weight')">Weight</div>`;
+            
             arr.forEach(exName => {
                 optionsContainer.innerHTML += `<div class="custom-select-option" onclick="selectAnalyticsExercise(event, '${exName.replace(/'/g, "\\'")}')">${exName}</div>`;
             });
 
-            if (arr.length > 0 && !selectedAnalyticsExercise) {
-                selectedAnalyticsExercise = arr[0];
-                document.getElementById('analytics-exercise-trigger').innerText = selectedAnalyticsExercise;
-            } else if (arr.length === 0) {
-                document.getElementById('analytics-exercise-trigger').innerText = 'No exercises logged';
+            if (!selectedAnalyticsExercise) {
+                selectedAnalyticsExercise = 'Weight';
             }
+            document.getElementById('analytics-exercise-trigger').innerText = selectedAnalyticsExercise;
         }
 
         function selectAnalyticsExercise(e, exName) {
@@ -3462,6 +3436,39 @@
             const ctx = document.getElementById('exercise-chart');
             if (!ctx || !selectedAnalyticsExercise) return;
             if (exerciseMetricChart) exerciseMetricChart.destroy();
+
+            if (selectedAnalyticsExercise === 'Weight') {
+                const sortedWeights = [...AppState.bodyWeight].sort((a, b) => new Date(a.date) - new Date(b.date));
+                const labels = sortedWeights.map(w => new Date(w.date).toLocaleDateString());
+                const data = sortedWeights.map(w => w.weight);
+
+                exerciseMetricChart = new Chart(ctx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Weight (lbs)',
+                            data: data,
+                            borderColor: '#2196F3',
+                            backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                            borderWidth: 2,
+                            pointRadius: 4,
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#aaa' } },
+                            y: { beginAtZero: false, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#aaa', stepSize: 5 } }
+                        }
+                    }
+                });
+                return;
+            }
 
             const processedSets = [];
 
@@ -3572,7 +3579,7 @@
                     optsContainer.innerHTML += `<div class="custom-select-option" onclick="selectBackdateWorkout(event, '${wd.id}')">${wd.name}</div>`;
                 });
             }
-            optsContainer.innerHTML += `<div class="custom-select-option" style="color:var(--accent);" onclick="selectBackdateWorkout(event, 'ad-hoc')">Ad-Hoc Workout</div>`;
+            optsContainer.innerHTML += `<div class="custom-select-option" style="color:var(--accent);" onclick="selectBackdateWorkout(event, 'ad-hoc')">Freestyle Workout</div>`;
 
             document.getElementById('backdate-workout-trigger').innerText = "Select Workout...";
             backdateSelectedWorkoutId = null;
@@ -3640,7 +3647,7 @@
             if (e) e.stopPropagation();
             backdateSelectedWorkoutId = wdId;
             const wd = wdId !== 'ad-hoc' ? AppState.workoutDays.find(w => w.id === wdId) : null;
-            document.getElementById('backdate-workout-trigger').innerText = wd ? wd.name : (wdId === 'ad-hoc' ? 'Ad-Hoc Workout' : 'Select Workout...');
+            document.getElementById('backdate-workout-trigger').innerText = wd ? wd.name : (wdId === 'ad-hoc' ? 'Freestyle Workout' : 'Select Workout...');
             document.getElementById('backdate-workout-select').classList.remove('active');
 
             const container = document.getElementById('backdate-reps-container');
@@ -3669,7 +3676,7 @@
 
         function saveBackdateSession() {
             if (!backdateSelectedWorkoutId) return;
-            const wd = backdateSelectedWorkoutId !== 'ad-hoc' ? AppState.workoutDays.find(w => w.id === backdateSelectedWorkoutId) : { name: 'Ad-Hoc Workout', id: null };
+            const wd = backdateSelectedWorkoutId !== 'ad-hoc' ? AppState.workoutDays.find(w => w.id === backdateSelectedWorkoutId) : { name: 'Freestyle Workout', id: null };
             if (!wd) return;
 
             const dateVal = document.getElementById('backdate-datetime').value;
@@ -4090,7 +4097,7 @@
 
 
         // ── Init ──
-        if (!AppState.activeSession) renderSessionPresets();
+        if (!AppState.activeSession) renderSessionsView();
         renderSetsView();
         renderWeightHistory();
         updateMusclesSVG();
